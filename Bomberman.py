@@ -212,7 +212,8 @@ class Game:
         elif keys[pg.K_a]:
             self.player.move(Direction.LEFT)
 
-        self.enemy.move(direction=None)
+        for enemy in self.enemys:
+            enemy.move(direction=None)
 
         # Поставить бомбу по нажатию клавиши 'E' (если её еще нет на поле)
         if keys[pg.K_e]:
@@ -315,7 +316,9 @@ class Game:
                 spawn_x = spawn_j * CELL_SIZE + HALF_CELL_SIZE
                 spawn_y = spawn_i * CELL_SIZE + HALF_CELL_SIZE
 
-                self.enemy = Enemy("Enemy", spawn_x, spawn_y)
+                self.enemys.append(Enemy("Enemy", spawn_x, spawn_y))
+
+                spawn_list.remove((spawn_i, spawn_j))
 
 # --- ЗАПУСК ИГРЫ ---
 screen = pg.display.set_mode((15*CELL_SIZE, 11*CELL_SIZE))
