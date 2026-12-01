@@ -257,7 +257,6 @@ class Game:
         surface = draw_map(LEVEL_MAP)
         # 2. Рисуем игрока (красный круг)
         pg.draw.circle(surface, "red", (self.player.x, self.player.y), HALF_CELL_SIZE)
-        self.enemy.render(surface)
 
         for enemy in self.enemys:
             enemy.render(surface)
