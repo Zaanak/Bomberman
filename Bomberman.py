@@ -9,6 +9,7 @@ pg.init()
 
 CELL_SIZE = 56
 HALF_CELL_SIZE = CELL_SIZE // 2
+MOVEMENT_SPEED = 100
 
 # 1 - стена, 9 - зона генерации блоков, 2 - разрушаемый блок,
 # -1 - свободная клетка, -3 - выход
@@ -45,8 +46,8 @@ def is_centered(x, y, direction):
 
 def is_walkable(x, y):
     """Проверяет, свободна ли клетка по пиксельным координатам."""
-    j = x // CELL_SIZE
-    i = y // CELL_SIZE
+    j = int(x // CELL_SIZE)
+    i = int(y // CELL_SIZE)
     return LEVEL_MAP[i][j] <= 0
 
 
@@ -94,25 +95,28 @@ class Entity:
 
 
 class Character(Entity):
-    def move(self, direction):
+    def move(self, direction, tickdelta):
         if not is_centered(self.x, self.y, direction):
             return
 
+        frame_time = tickdelta / 1000
+        step = MOVEMENT_SPEED * frame_time
+
         if direction == Direction.UP:
-            if is_walkable(self.x, self.y - 1 - HALF_CELL_SIZE):
-                self.y -= 1
+            if is_walkable(self.x, self.y - step - HALF_CELL_SIZE):
+                self.y -= step
                 self.x = clip_mid(self.x)
         elif direction == Direction.DOWN:
-            if is_walkable(self.x, self.y + 1 + HALF_CELL_SIZE):
-                self.y += 1
+            if is_walkable(self.x, self.y + step + HALF_CELL_SIZE):
+                self.y += step
                 self.x = clip_mid(self.x)
         elif direction == Direction.LEFT:
-            if is_walkable(self.x - 1 - HALF_CELL_SIZE, self.y):
-                self.x -= 1
+            if is_walkable(self.x - step - HALF_CELL_SIZE, self.y):
+                self.x -= step
                 self.y = clip_mid(self.y)
         elif direction == Direction.RIGHT:
-            if is_walkable(self.x + 1 + HALF_CELL_SIZE, self.y):
-                self.x += 1
+            if is_walkable(self.x + step + HALF_CELL_SIZE, self.y):
+                self.x += step
                 self.y = clip_mid(self.y)
 
         print(
@@ -139,8 +143,8 @@ class Bomb(Entity):
         if self.delay < 0:
             print("Kaboom")
 
-            j = self.x // CELL_SIZE
-            i = self.y // CELL_SIZE
+            j = int(self.x // CELL_SIZE)
+            i = int(self.y // CELL_SIZE)
 
             if ask_to_burn is not None:
                 ask_to_burn(i, j)
@@ -173,29 +177,43 @@ class Enemy(Entity):
             direction = random.choice(list(Direction))
         self.direction = direction
 
-    def move(self, direction=None):
+    def move(self, tickdelta, direction=None):       
         old_x = self.x
         old_y = self.y
 
+        frame_time = tickdelta / 1000
+        step = MOVEMENT_SPEED * frame_time
+
         if self.direction == Direction.UP:
-            if is_walkable(self.x, self.y - 1 - HALF_CELL_SIZE):
-                self.y -= 1
+            if is_walkable(self.x, self.y - step - HALF_CELL_SIZE):
+                self.y -= step
                 self.x = clip_mid(self.x)
         elif self.direction == Direction.DOWN:
-            if is_walkable(self.x, self.y + 1 + HALF_CELL_SIZE):
-                self.y += 1
+            if is_walkable(self.x, self.y + step + HALF_CELL_SIZE):
+                self.y += step
                 self.x = clip_mid(self.x)
         elif self.direction == Direction.LEFT:
-            if is_walkable(self.x - 1 - HALF_CELL_SIZE, self.y):
-                self.x -= 1
+            if is_walkable(self.x - step - HALF_CELL_SIZE, self.y):
+                self.x -= step
                 self.y = clip_mid(self.y)
         elif self.direction == Direction.RIGHT:
-            if is_walkable(self.x + 1 + HALF_CELL_SIZE, self.y):
-                self.x += 1
+            if is_walkable(self.x + step + HALF_CELL_SIZE, self.y):
+                self.x += step
                 self.y = clip_mid(self.y)
+        
+        valid_direction = []
+        for d in Direction:
+            if d == Direction.UP and is_walkable(self.x, self.y - step - HALF_CELL_SIZE):
+                valid_direction.append(d)
+            elif d == Direction.DOWN and is_walkable(self.x, self.y + step + HALF_CELL_SIZE):
+                valid_direction.append(d)
+            elif d == Direction.LEFT and is_walkable(self.x - step - HALF_CELL_SIZE, self.y):
+                valid_direction.append(d)
+            elif d == Direction.RIGHT and is_walkable(self.x + step + HALF_CELL_SIZE, self.y):
+                valid_direction.append(d)
 
         if self.x == old_x and self.y == old_y:
-            self.direction = random.choice(list(Direction))
+            self.direction = random.choice(valid_direction)
 
     def render(self, surface):
         pg.draw.circle(surface, "blue", (self.x, self.y), HALF_CELL_SIZE)
@@ -226,12 +244,12 @@ class Game:
         print(self.exit_i, self.exit_j)
 
         spawn_list = []
-        player_i = self.player.y // CELL_SIZE
-        player_j = self.player.x // CELL_SIZE
+        player_i = int(self.player.y // CELL_SIZE)
+        player_j = int(self.player.x // CELL_SIZE)
         for i in range(11):
             for j in range(15):
-                center_x = j * CELL_SIZE + HALF_CELL_SIZE
-                center_y = i * CELL_SIZE + HALF_CELL_SIZE
+                center_x = int(j * CELL_SIZE + HALF_CELL_SIZE)
+                center_y = int(i * CELL_SIZE + HALF_CELL_SIZE)
                 if is_walkable(center_x, center_y) and (i, j) != (
                     player_i,
                     player_j,
@@ -255,23 +273,23 @@ class Game:
         keys = pg.key.get_pressed()
 
         if keys[pg.K_w]:
-            self.player.move(Direction.UP)
+            self.player.move(Direction.UP, tickdelta)
         elif keys[pg.K_s]:
-            self.player.move(Direction.DOWN)
+            self.player.move(Direction.DOWN, tickdelta)
         elif keys[pg.K_d]:
-            self.player.move(Direction.RIGHT)
+            self.player.move(Direction.RIGHT, tickdelta)
         elif keys[pg.K_a]:
-            self.player.move(Direction.LEFT)
+            self.player.move(Direction.LEFT, tickdelta)
 
         for enemy in self.enemys:
-            enemy.move()
+            enemy.move(tickdelta)
 
         if keys[pg.K_e]:
             new_bomb = Bomb(clip_mid(self.player.x), clip_mid(self.player.y))
             self.bombs.append(new_bomb)
 
-        j = self.player.x // CELL_SIZE
-        i = self.player.y // CELL_SIZE
+        j = int(self.player.x // CELL_SIZE)
+        i = int(self.player.y // CELL_SIZE)
         if LEVEL_MAP[i][j] == -3:
             self.finished = True
 
