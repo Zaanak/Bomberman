@@ -10,6 +10,7 @@ pg.init()
 CELL_SIZE = 56
 HALF_CELL_SIZE = CELL_SIZE // 2
 MOVEMENT_SPEED = 100
+TICKS_PER_FRAME = 400
 
 # 1 - стена, 9 - зона генерации блоков, 2 - разрушаемый блок,
 # -1 - свободная клетка, -3 - выход
@@ -99,7 +100,7 @@ class Character(Entity):
         if not is_centered(self.x, self.y, direction):
             return
 
-        frame_time = tickdelta / 1000
+        frame_time = tickdelta / TICKS_PER_FRAME
         step = MOVEMENT_SPEED * frame_time
 
         if direction == Direction.UP:
@@ -181,7 +182,7 @@ class Enemy(Entity):
         old_x = self.x
         old_y = self.y
 
-        frame_time = tickdelta / 1000
+        frame_time = tickdelta / TICKS_PER_FRAME
         step = MOVEMENT_SPEED * frame_time
 
         if self.direction == Direction.UP:
