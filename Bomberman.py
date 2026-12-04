@@ -6,7 +6,7 @@ import pygame as pg
 
 
 pg.init()
-
+#Hello
 CELL_SIZE = 56
 HALF_CELL_SIZE = CELL_SIZE // 2
 MOVEMENT_SPEED = 100
