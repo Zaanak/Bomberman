@@ -213,7 +213,8 @@ class Enemy(Entity):
             elif d == Direction.RIGHT and is_walkable(self.x + step + HALF_CELL_SIZE, self.y):
                 valid_direction.append(d)
 
-        if self.x == old_x and self.y == old_y:
+        if self.direction not in valid_direction:
+            abs(self.x - old_x) < 0.001 and abs(self.y - old_y) < 0.001
             self.direction = random.choice(valid_direction)
 
     def render(self, surface):
