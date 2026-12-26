@@ -286,6 +286,13 @@ class Game:
         for enemy in self.enemys:
             enemy.move(tickdelta)
 
+        player_cell = (int(self.player.y // CELL_SIZE), int(self.player.x // CELL_SIZE))
+
+        for enemy in self.enemys:
+            enemy_cell = (int(enemy.y // CELL_SIZE), int(enemy.x // CELL_SIZE))
+            if enemy_cell == player_cell:
+                self.finished = True
+
         if keys[pg.K_e]:
             new_bomb = Bomb(clip_mid(self.player.x), clip_mid(self.player.y))
             self.bombs.append(new_bomb)
@@ -334,7 +341,6 @@ class Game:
             bomb.render(surface)
 
         return surface
-
 
 screen = pg.display.set_mode((15 * CELL_SIZE, 11 * CELL_SIZE))
 running = True
